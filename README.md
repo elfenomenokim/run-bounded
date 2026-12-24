@@ -62,7 +62,7 @@ bounded output
 {"class":"ok","duration_ms":6,"exit_code":0,"stdout_truncated":false,"stderr_truncated":false}
 ```
 
-`--timeout` sets wall seconds. `--idle` sets seconds without output. `--max-output` sets the default per-stream byte cap (`--max-stdout` and `--max-stderr` override each stream); K, M, and G use powers of 1024. Zero disables a time limit. `run-bounded --help` lists every option. Child `stdin` is closed by default unless `--stdin inherit` or `--input` is given. The child receives a small environment with PATH, locale, home, temporary-directory, and Windows system variables.
+`--timeout` sets wall seconds (default 60). `--idle` sets seconds without output (default 20). `--max-output` sets the default per-stream byte cap, 1 MiB unless you set it (`--max-stdout` and `--max-stderr` override each stream); K, M, and G use powers of 1024. Zero disables a time limit. `run-bounded --help` lists every option. Child `stdin` is closed by default unless `--stdin inherit` or `--input` is given. The child receives a small environment with PATH, locale, home, temporary-directory, and Windows system variables.
 
 Run in a specific directory with separate stream caps, passed input, and `--kill-on-cap`:
 
@@ -77,7 +77,7 @@ line 1
 
 ## Why
 
-`run-bounded` drains stdout and stderr independently and limits each stream. On Unix, it starts a new process group and sends TERM followed by KILL when a limit expires. Windows assigns the child to a Job Object and terminates the job on timeout. The Rust CLI is one binary; the Python edition is importable without a native extension. feno-cli keeps its existing `run_process_group` API.
+`run-bounded` drains stdout and stderr independently and limits each stream. On Unix, it starts a new process group and sends TERM followed by KILL when a limit expires. Windows assigns the child to a Job Object and terminates the job on timeout. The Rust CLI is one binary; the Python edition is importable without a native extension.
 
 | Tool | Wall timeout | Output cap | Grandchild after timeout |
 |---|---|---|---|
@@ -88,19 +88,17 @@ line 1
 ## How it works
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/elfenomenokim/run-bounded/main/docs/diagrams/flow.dark.svg">
-  <img src="https://raw.githubusercontent.com/elfenomenokim/run-bounded/main/docs/diagrams/flow.light.svg" alt="The runner starts a child, drains both streams, waits for exit or a deadline, and terminates the process tree on timeout">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/elfenomenokim/run-bounded/main/docs/diagrams/flow.dark.png">
+  <img src="https://raw.githubusercontent.com/elfenomenokim/run-bounded/main/docs/diagrams/flow.light.png" width="560" alt="Your command runs with everything it starts. After 60 seconds, or 20 seconds without output, all of it is stopped. Output over 1 MiB a stream is cut off, or the command is stopped if you ask. At the end you get one line of JSON.">
 </picture>
-
-The source is [`flow.mmd`](docs/diagrams/flow.mmd); the Korean README has Korean labels.
 
 ## Measurements
 
 These are `hyperfine` 2.0.0 wall-time means and standard deviations for `/usr/bin/true`. The host was macOS 27.0 on arm64. Each command ran 3 warmups and 30 measured runs. Python command rows include starting the Python interpreter for each run.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/elfenomenokim/run-bounded/main/docs/diagrams/bench.dark.svg">
-  <img src="https://raw.githubusercontent.com/elfenomenokim/run-bounded/main/docs/diagrams/bench.light.svg" alt="Mean wall time: run-bounded 5.3 milliseconds, gtimeout 6.2, Python subprocess.run 37.9, Python library command 61.7">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/elfenomenokim/run-bounded/main/docs/diagrams/bench.dark.png">
+  <img src="https://raw.githubusercontent.com/elfenomenokim/run-bounded/main/docs/diagrams/bench.light.png" width="560" alt="Average time to run an empty command 30 times on macOS: run-bounded 5.3 ms, gtimeout 6.2 ms, subprocess.run 37.9 ms, bounded_run in Python 61.7 ms. The two Python rows include starting Python.">
 </picture>
 
 | Command | Mean ± standard deviation |
@@ -110,16 +108,16 @@ These are `hyperfine` 2.0.0 wall-time means and standard deviations for `/usr/bi
 | Python `subprocess.run` | 37.9 ± 3.5 ms |
 | Python library command | 61.7 ± 15.4 ms |
 
-Re-run from the CCH repository root. The saved measurements are in [`macos-27-arm64-20261117.json`](docs/bench/macos-27-arm64-20261117.json).
+Re-run from a checkout. The saved measurements are in [`macos-27-arm64-20261117.json`](docs/bench/macos-27-arm64-20261117.json).
 
 ```sh
-cargo build --locked --release --manifest-path docs/products/feno-cli/bounded-run/Cargo.toml
+cargo build --locked --release
 hyperfine --shell=none --warmup 3 --runs 30 \
-  --export-json docs/products/feno-cli/bounded-run/docs/bench/macos-27-arm64-20261117.json \
-  --command-name 'run-bounded' './docs/products/feno-cli/bounded-run/target/release/run-bounded --timeout 5 --idle 2 -- /usr/bin/true' \
+  --export-json docs/bench/macos-27-arm64-20261117.json \
+  --command-name 'run-bounded' './target/release/run-bounded --timeout 5 --idle 2 -- /usr/bin/true' \
   --command-name 'gtimeout' '/opt/homebrew/bin/gtimeout 5 /usr/bin/true' \
   --command-name 'Python subprocess.run' '/usr/bin/python3 -c "import subprocess; subprocess.run([\"/usr/bin/true\"], check=True)"' \
-  --command-name 'Python library' '/usr/bin/python3 -c "import sys; sys.path.insert(0, \"docs/products/feno-cli/bounded-run/python\"); from bounded_run import run; run([\"/usr/bin/true\"])'
+  --command-name 'Python library' '/usr/bin/python3 -c "import sys; sys.path.insert(0, \"python\"); from bounded_run import run; run([\"/usr/bin/true\"])"'
 ```
 
 Inside an already-started Python interpreter, `bounded_run.run()` had a 3.5 ms median over 30 calls; [the saved samples](docs/bench/python-in-process-20261117.json) include the command and host details. The grandchild comparison used a child that ignored TERM and slept for 30 seconds. `run-bounded` removed it; `gtimeout` and `subprocess.run(timeout=...)` left it alive.

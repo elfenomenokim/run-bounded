@@ -1,0 +1,42 @@
+{
+ "out": "bench{ko}.{theme}",
+ "width": 560,
+ "accent": ["#0F766E", "#6FD6CB"],
+ "stack": [
+  {
+   "text": ["Time to run an empty command", "빈 명령을 한 번 돌리는 시간"],
+   "strong": true
+  },
+  {
+   "text": ["average of 30 runs, macOS", "macOS, 30회 평균"]
+  },
+  {
+   "bars": [
+    {
+     "label": "run-bounded",
+     "at": "results.0.summary.time_wall_clock.mean",
+     "look": "accent"
+    },
+    {
+     "label": "gtimeout",
+     "at": "results.1.summary.time_wall_clock.mean"
+    },
+    {
+     "label": "subprocess.run",
+     "at": "results.2.summary.time_wall_clock.mean"
+    },
+    {
+     "label": ["bounded_run in Python", "Python bounded_run"],
+     "at": "results.3.summary.time_wall_clock.mean"
+    }
+   ],
+   "source": "../bench/macos-27-arm64-20261117.json",
+   "scale": 1000,
+   "digits": 1,
+   "unit": "ms"
+  },
+  {
+   "text": ["The two Python rows include starting Python.", "Python 두 줄에는 Python을 켜는 시간이 들어 있습니다."]
+  }
+ ]
+}

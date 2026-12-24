@@ -13,7 +13,7 @@ Goal: `run-bounded` runs on the user's machine and stops a command that runs too
    `run-bounded --timeout 1 -- sleep 3; echo $?` prints a JSON line with `"class":"timeout"` and then `124`.
 4. If it fails, in this order:
    - `run-bounded: command not found`: `~/.local/bin` is not on PATH (step 1).
-   - Exit 125: a bad option or a limit out of range; read the printed message. `--help` and `--version` do not exist; the options are listed in README.md.
+   - Exit 125: a bad option or a limit out of range; read the printed message. `run-bounded --help` lists the options.
    - `relative command paths with a separator are not accepted`: give a bare name (`printf`) or an absolute path, not `./tool`.
    - `No such file or directory (os error 2)`: the command is not on PATH in the minimal environment `run-bounded` passes; use its absolute path.
 
@@ -22,10 +22,10 @@ Goal: `run-bounded` runs on the user's machine and stops a command that runs too
 - `src/main.rs`: Rust CLI and process lifecycle.
 - `python/bounded_run/`: importable Python library.
 - `tests/cli.rs` and `tests/test_python.py`: regressions that need a real process (`cargo test --locked`, `python3 tests/test_python.py`).
-- `docs/demo/`: VHS tapes, recorded demos, and social-preview source image.
+- `docs/demo/`: VHS tapes and recorded demos.
 - `pyproject.toml` and `.github/workflows/`: PyPI package workflow and the automatic pull request review.
 - `docs/bench/`: saved benchmark results.
-- `docs/diagrams/`: Mermaid sources and light/dark SVG output.
+- `docs/diagrams/`: the README pictures (PNG, SVG for older links) and their descriptions (JSON).
 - `public.json`: exported public files.
 
 ## Build and use

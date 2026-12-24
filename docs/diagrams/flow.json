@@ -1,0 +1,89 @@
+{
+ "out": "flow{ko}.{theme}",
+ "width": 560,
+ "accent": ["#0F766E", "#6FD6CB"],
+ "stack": [
+  {
+   "box": ["Your command runs", "명령이 돌아감"],
+   "note": ["with everything it starts", "그 명령이 띄운 것까지 함께"],
+   "look": "accent"
+  },
+  {
+   "cols": [
+    [
+     {
+      "cols": [
+       [
+        {
+         "arrow": ""
+        },
+        {
+         "box": ["Too long", "너무 오래"],
+         "note": ["60 seconds", "60초"]
+        },
+        {
+         "arrow": ""
+        }
+       ],
+       [
+        {
+         "arrow": ""
+        },
+        {
+         "box": ["Too quiet", "출력 없음"],
+         "note": ["20 seconds", "20초"]
+        },
+        {
+         "arrow": ""
+        }
+       ]
+      ]
+     },
+     {
+      "box": ["All of it is stopped", "전부 멈춤"],
+      "note": ["also what the command started", "명령이 띄운 것까지"],
+      "look": "soft"
+     }
+    ],
+    [
+     {
+      "arrow": ""
+     },
+     {
+      "box": ["Too much", "너무 많은 출력"],
+      "note": ["1 MiB a stream", "스트림마다 1 MiB"]
+     },
+     {
+      "arrow": ""
+     },
+     {
+      "box": ["Cut off", "잘라 냄"],
+      "note": ["stopped if you ask", "원하면 멈춤"],
+      "look": "soft"
+     }
+    ]
+   ],
+   "w": [2, 1.15]
+  },
+  {
+   "cols": [
+    [
+     {
+      "arrow": ""
+     }
+    ],
+    [
+     {
+      "arrow": ""
+     }
+    ]
+   ],
+   "w": [2, 1.15]
+  },
+  {
+   "box": ["One line of JSON", "JSON 한 줄"],
+   "note": ["how it ended and how long it took", "어떻게 끝났고 얼마나 걸렸는지"],
+   "look": "accent"
+  }
+ ]
+}

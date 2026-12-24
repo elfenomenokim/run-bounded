@@ -62,7 +62,7 @@ bounded output
 {"class":"ok","duration_ms":6,"exit_code":0,"stdout_truncated":false,"stderr_truncated":false}
 ```
 
-`--timeout`은 전체 실행 시간(초), `--idle`은 출력이 없을 때의 제한 시간(초)입니다. `--max-output`은 stdout과 stderr의 기본 바이트 상한이며, `--max-stdout`과 `--max-stderr`로 스트림별 상한을 따로 줄 수 있습니다. K, M, G는 1024의 거듭제곱 단위입니다. 시간 제한에 0을 주면 해당 제한을 끕니다. 모든 옵션은 `run-bounded --help`로 볼 수 있습니다. `--stdin inherit`이나 `--input`을 지정하지 않으면 자식 `stdin`은 닫힌 상태로 시작합니다. 자식에는 PATH, 로캘, 홈, 임시 디렉터리, Windows 시스템 변수를 전달합니다.
+`--timeout`은 전체 실행 시간(초, 기본 60), `--idle`은 출력이 없을 때의 제한 시간(초, 기본 20)입니다. `--max-output`은 stdout과 stderr의 바이트 상한(기본 1 MiB)이며, `--max-stdout`과 `--max-stderr`로 스트림별 상한을 따로 줄 수 있습니다. K, M, G는 1024의 거듭제곱 단위입니다. 시간 제한에 0을 주면 해당 제한을 끕니다. 모든 옵션은 `run-bounded --help`로 볼 수 있습니다. `--stdin inherit`이나 `--input`을 지정하지 않으면 자식 `stdin`은 닫힌 상태로 시작합니다. 자식에는 PATH, 로캘, 홈, 임시 디렉터리, Windows 시스템 변수를 전달합니다.
 
 작업 디렉터리 지정, 스트림별 상한, 입력 전달, 상한 초과 시 종료를 함께 쓰는 예입니다.
 
@@ -77,7 +77,7 @@ line 1
 
 ## 비교
 
-`run-bounded`는 stdout과 stderr를 각각 읽고 출력량을 제한합니다. Unix에서는 새 프로세스 그룹을 만들고 제한 시간을 넘기면 TERM을 보낸 뒤 필요한 경우 KILL을 보냅니다. Windows에서는 자식을 Job Object에 넣고 시간 초과 때 작업 전체를 종료합니다. Rust CLI는 단일 실행 파일이고, Python 라이브러리는 네이티브 확장 없이 가져다 씁니다. feno-cli는 기존 `run_process_group` API를 유지합니다.
+`run-bounded`는 stdout과 stderr를 각각 읽고 출력량을 제한합니다. Unix에서는 새 프로세스 그룹을 만들고 제한 시간을 넘기면 TERM을 보낸 뒤 필요한 경우 KILL을 보냅니다. Windows에서는 자식을 Job Object에 넣고 시간 초과 때 작업 전체를 종료합니다. Rust CLI는 단일 실행 파일이고, Python 라이브러리는 네이티브 확장 없이 가져다 씁니다.
 
 | 도구 | 전체 시간 제한 | 출력 상한 | 시간 초과 후 손자 프로세스 |
 |---|---|---|---|
@@ -88,19 +88,17 @@ line 1
 ## 동작 흐름
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/elfenomenokim/run-bounded/main/docs/diagrams/flow.ko.dark.svg">
-  <img src="https://raw.githubusercontent.com/elfenomenokim/run-bounded/main/docs/diagrams/flow.ko.light.svg" alt="명령 실행부터 두 출력 읽기, 종료 또는 제한 시간 확인, 프로세스 트리 종료까지의 흐름">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/elfenomenokim/run-bounded/main/docs/diagrams/flow.ko.dark.png">
+  <img src="https://raw.githubusercontent.com/elfenomenokim/run-bounded/main/docs/diagrams/flow.ko.light.png" width="560" alt="명령과 그 명령이 띄운 것이 함께 돌아갑니다. 60초가 지나거나 20초 동안 출력이 없으면 전부 멈춥니다. 스트림마다 1 MiB를 넘는 출력은 잘라 내고, 원하면 명령을 멈춥니다. 끝나면 JSON 한 줄이 나옵니다.">
 </picture>
-
-도표 원본은 [`flow.ko.mmd`](docs/diagrams/flow.ko.mmd)입니다.
 
 ## 측정
 
 `/usr/bin/true`를 실행한 `hyperfine` 2.0.0 평균 전체 시간과 표준편차입니다. 측정 호스트는 macOS 27.0 arm64였으며, 준비 실행 3회와 측정 30회를 사용했습니다. Python 명령 항목은 매회 인터프리터를 시작한 시간도 포함합니다.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/elfenomenokim/run-bounded/main/docs/diagrams/bench.ko.dark.svg">
-  <img src="https://raw.githubusercontent.com/elfenomenokim/run-bounded/main/docs/diagrams/bench.ko.light.svg" alt="평균 실행 시간: run-bounded 5.3밀리초, gtimeout 6.2, Python subprocess.run 37.9, Python 라이브러리 명령 61.7">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/elfenomenokim/run-bounded/main/docs/diagrams/bench.ko.dark.png">
+  <img src="https://raw.githubusercontent.com/elfenomenokim/run-bounded/main/docs/diagrams/bench.ko.light.png" width="560" alt="macOS에서 빈 명령을 30회 돌린 평균: run-bounded 5.3ms, gtimeout 6.2ms, subprocess.run 37.9ms, Python bounded_run 61.7ms. Python 두 줄에는 Python을 켜는 시간이 들어 있습니다.">
 </picture>
 
 | 명령 | 평균 ± 표준편차 |
