@@ -1,6 +1,6 @@
 {
   "repo": "run-bounded",
-  "description": "A command-line tool and Python library for running commands with time, output, and process-tree limits.",
+  "description": "Command-line tool and Python library that runs a command with a timeout, idle timeout and output limit, and kills its child processes when a limit is hit.",
   "topics": [
     "cli",
     "process",
@@ -20,6 +20,8 @@
     "python/bounded_run/__init__.py",
     "README.md",
     "README.ko.md",
+    "docs/reference.md",
+    "docs/ko/reference.md",
     "AGENTS.md",
     "docs/social.json",
     "public.json",

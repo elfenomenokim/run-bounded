@@ -97,6 +97,19 @@ fn stdout_only_idle_ignores_a_stderr_heartbeat() {
 }
 
 #[test]
+fn setup_errors_name_what_to_change() {
+    for (args, wanted) in [
+        (vec!["--", "no-such-command-here"], "cannot start no-such-command-here"),
+        (vec!["--timeout", "5", "sleep", "1"], "put -- before the command"),
+    ] {
+        let output = Command::new(binary()).args(&args).output().unwrap();
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        assert_eq!(output.status.code(), Some(125), "{stderr}");
+        assert!(stderr.contains(wanted), "{stderr}");
+    }
+}
+
+#[test]
 fn exact_env_forwards_the_callers_environment_verbatim() {
     let default = Command::new(binary())
         .env_clear()

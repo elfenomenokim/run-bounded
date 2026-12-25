@@ -1,9 +1,9 @@
 [package]
 name = "bounded-run"
-version = "0.2.0"
+version = "0.2.1"
 edition = "2021"
 rust-version = "1.82"
-description = "A command-line tool for running commands with time, output, and process-tree limits."
+description = "Command-line tool and Python library that runs a command with a timeout, idle timeout and output limit, and kills its child processes when a limit is hit."
 license = "MIT"
 
 [[bin]]

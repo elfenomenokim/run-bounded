@@ -1,9 +1,9 @@
 Output docs/demo/run-bounded.gif
 Set Theme "Catppuccin Latte"
 Set Shell bash
-Set FontSize 18
+Set FontSize 16
 Set Width 1200
-Set Height 520
+Set Height 300
 Set WindowBar Colorful
 Set TypingSpeed 45ms
 Hide
@@ -17,6 +17,9 @@ Enter
 Sleep 600ms
 Show
 Set TypingSpeed 45ms
-Type "run-bounded --timeout 5 --idle 2 --max-output 1K -- printf 'bounded output\n'"
+Type "run-bounded --timeout 3 -- sh -c 'echo started; sleep 60'"
 Enter
-Sleep 2s
+Sleep 4500ms
+Type "echo $?"
+Enter
+Sleep 2500ms

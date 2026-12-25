@@ -19,7 +19,7 @@ from collections import deque
 from dataclasses import dataclass
 from typing import Sequence
 
-__version__ = "0.2.0"
+__version__ = "0.2.1"
 
 
 @dataclass(frozen=True)

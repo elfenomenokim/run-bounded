@@ -3,6 +3,19 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses `MAJOR.MINOR.PATCH`.
 
+## [0.2.1] - 2026-12-26
+
+### Fixed
+
+- A command that cannot start is now named in the error, with the working directory when one was given.
+- A command written without `--` before it says so, instead of "unknown option".
+- Clippy 1.101.0 finding resolved.
+
+### Changed
+
+- README pages rewritten around a first use; options, exit codes, limits and measurements moved to
+  `docs/reference.md` (Korean: `docs/ko/reference.md`). The demo now shows a time limit.
+
 ## [0.2.0] - 2026-11-23
 
 ### Added

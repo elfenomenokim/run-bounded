@@ -1,11 +1,12 @@
 {
   "name": "run-bounded",
-  "sentence": "A command-line tool and Python library for running commands with time, output, and process-tree limits.",
+  "sentence": "Give a command a time limit and stop its child processes with it.",
   "tag": "RUST · PYTHON",
   "terminal": [
-    "$ run-bounded -- printf 'bounded output\\n'",
-    "bounded output",
-    "{\"class\":\"ok\",\"duration_ms\":3,\"exit_code\":0}"
+    "$ run-bounded --timeout 3 -- sh -c 'sleep 60'",
+    "{\"class\":\"timeout\",\"duration_ms\":3184}",
+    "$ echo $?",
+    "124"
   ],
   "metric": {
     "kind": "hyperfine",

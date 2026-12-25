@@ -332,7 +332,10 @@ fn run() -> Result<(ResultRow, i32), String> {
                 std::process::exit(0);
             }
             "--" => break,
-            _ => return Err(format!("unknown option {a} (see run-bounded --help)")),
+            _ if a.starts_with('-') => {
+                return Err(format!("unknown option {a} (see run-bounded --help)"))
+            }
+            _ => return Err(format!("put -- before the command: run-bounded [OPTIONS] -- {a} ...")),
         }
     }
     if stdin_mode.as_deref() == Some("inherit") && input_text.is_some() {
@@ -453,7 +456,8 @@ fn run() -> Result<(ResultRow, i32), String> {
         Err(error) => {
             #[cfg(windows)]
             close_job(job);
-            return Err(error.to_string());
+            let place = cwd.as_deref().map_or_else(String::new, |dir| format!(" in {dir}"));
+            return Err(format!("cannot start {}{place}: {error}", command[0]));
         }
     };
     let pid = child.id();
@@ -651,6 +655,7 @@ fn run() -> Result<(ResultRow, i32), String> {
     };
     Ok((r, code))
 }
+#[allow(clippy::too_many_arguments)]
 fn reader(
     mut input: impl Read + Send + 'static,
     truncated: Arc<AtomicBool>,
